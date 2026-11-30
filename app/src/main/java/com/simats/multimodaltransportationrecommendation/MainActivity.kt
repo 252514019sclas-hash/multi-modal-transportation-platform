@@ -88,6 +88,7 @@ class MainActivity : ComponentActivity() {
                 // Navigation Backstack History & Animated Transitions
                 var screenBackStack by rememberSaveable { mutableStateOf(listOf("splash")) }
                 var isNavigatingBack by remember { mutableStateOf(false) }
+                var preferencesReturnScreen by rememberSaveable { mutableStateOf("home") }
 
                 val currentScreen = screenBackStack.lastOrNull() ?: "home"
 
@@ -101,6 +102,10 @@ class MainActivity : ComponentActivity() {
                 }
 
                 fun navigateBack(): Boolean {
+                    if (currentScreen == "preferences" && preferencesReturnScreen == "home") {
+                        navigateTo("home", clearTop = true)
+                        return true
+                    }
                     if (screenBackStack.size > 1) {
                         isNavigatingBack = true
                         screenBackStack = screenBackStack.dropLast(1)
@@ -133,7 +138,6 @@ class MainActivity : ComponentActivity() {
                 var searchOrigin by rememberSaveable { mutableStateOf("Chennai Central") }
                 var searchDestination by rememberSaveable { mutableStateOf("Marina Beach & Promenade") }
                 var searchDateTime by rememberSaveable { mutableStateOf(com.simats.multimodaltransportationrecommendation.ui.home.HomeViewModel.getCurrentDynamicTime()) }
-                var preferencesReturnScreen by rememberSaveable { mutableStateOf("home") }
                 var activeGroupId by rememberSaveable { mutableStateOf(1) }
 
                 var selectedTouristPlace by androidx.compose.runtime.remember { mutableStateOf<TouristPlace?>(null) }
@@ -150,8 +154,8 @@ class MainActivity : ComponentActivity() {
                 // Universal Horizontal Swipe-Back Gesture Modifier for all screens
                 val swipeBackModifier = if (screenBackStack.size > 1) {
                     Modifier.pointerInput(currentScreen, screenBackStack.size) {
-                        val edgeZonePx = with(density) { 90.dp.toPx() }
-                        val swipeThresholdPx = with(density) { 60.dp.toPx() }
+                        val edgeZonePx = with(density) { 140.dp.toPx() }
+                        val swipeThresholdPx = with(density) { 45.dp.toPx() }
 
                         detectHorizontalDragGestures(
                             onDragStart = { offset ->
@@ -256,10 +260,18 @@ class MainActivity : ComponentActivity() {
                             )
                             "preferences" -> TravelPreferencesScreen(
                                 onBack = {
-                                    navigateBack()
+                                    if (preferencesReturnScreen == "home") {
+                                        navigateTo("home", clearTop = true)
+                                    } else {
+                                        navigateBack()
+                                    }
                                 },
                                 onSavePreferences = {
-                                    navigateBack()
+                                    if (preferencesReturnScreen == "home") {
+                                        navigateTo("home", clearTop = true)
+                                    } else {
+                                        navigateBack()
+                                    }
                                 }
                             )
                             "home" -> HomeScreen(
@@ -423,7 +435,7 @@ class MainActivity : ComponentActivity() {
                                 },
                                 onStartJourney = { route ->
                                     selectedRouteOption = route
-                                    navigateTo("onyourway")
+                                    navigateTo("reviewbooking")
                                 },
                                 onCompareRoutes = { route, _ ->
                                     selectedRouteOption = route
@@ -453,7 +465,7 @@ class MainActivity : ComponentActivity() {
                                     },
                                     onChooseRoute = { route ->
                                         if (route != null) selectedRouteOption = route
-                                        navigateTo("onyourway")
+                                        navigateTo("reviewbooking")
                                     }
                                 )
                             }
@@ -533,10 +545,10 @@ class MainActivity : ComponentActivity() {
                                     navigateBack()
                                 },
                                 onAcceptRoute = {
-                                    navigateTo("mytrips")
+                                    navigateTo("onyourway")
                                 },
                                 onKeepRoute = {
-                                    navigateTo("mytrips")
+                                    navigateTo("onyourway")
                                 }
                             )
                             "mytrips" -> MyTripsScreen(

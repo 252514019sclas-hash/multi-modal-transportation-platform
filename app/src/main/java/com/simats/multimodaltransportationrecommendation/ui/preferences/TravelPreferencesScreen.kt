@@ -117,14 +117,28 @@ fun TravelPreferencesScreen(
                             .clip(RoundedCornerShape(10.dp))
                             .background(PastelCardTeal)
                             .border(1.dp, TealSoft, RoundedCornerShape(10.dp))
+                            .clickable { onSavePreferences() }
                             .padding(10.dp)
                     ) {
-                        Text(
-                            text = "✓ ${uiState.successMessage}",
-                            color = TealDark,
-                            fontSize = 12.sp,
-                            fontWeight = FontWeight.Medium
-                        )
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Text(
+                                text = "✓ ${uiState.successMessage}",
+                                color = TealDark,
+                                fontSize = 12.sp,
+                                fontWeight = FontWeight.Medium,
+                                modifier = Modifier.weight(1f)
+                            )
+                            Text(
+                                text = "Continue ➔",
+                                color = SkyBluePrimary,
+                                fontSize = 12.sp,
+                                fontWeight = FontWeight.Bold
+                            )
+                        }
                     }
                 }
 
@@ -529,7 +543,13 @@ fun TravelPreferencesScreen(
 
             // Save Preferences Button
             Button(
-                onClick = { viewModel.savePreferences(context, onSavePreferences) },
+                onClick = {
+                    if (!uiState.successMessage.isNullOrEmpty()) {
+                        onSavePreferences()
+                    } else {
+                        viewModel.savePreferences(context, onSavePreferences)
+                    }
+                },
                 enabled = !uiState.isSaving,
                 modifier = Modifier
                     .fillMaxWidth()
@@ -553,7 +573,7 @@ fun TravelPreferencesScreen(
                         )
                     } else {
                         Text(
-                            text = "Save Preferences  ✓",
+                            text = if (!uiState.successMessage.isNullOrEmpty()) "Continue to Home  ➔" else "Save Preferences  ✓",
                             color = SurfaceWhite,
                             fontSize = 15.sp,
                             fontWeight = FontWeight.Bold

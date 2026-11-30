@@ -591,10 +591,10 @@ private fun VehicleCard(
                 }
             }
 
-            // Action Buttons: Save, Compare
+            // Action Buttons: Save, Compare, Book / Start
             Row(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(10.dp)
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
                 // Save Trip Plan
                 Box(
@@ -606,7 +606,7 @@ private fun VehicleCard(
                         .clickable { onSavePlan() },
                     contentAlignment = Alignment.Center
                 ) {
-                    Text(text = "💾 Save Trip", color = TealDark, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                    Text(text = "💾 Save", color = TealDark, fontSize = 11.sp, fontWeight = FontWeight.Bold)
                 }
 
                 // Compare
@@ -619,7 +619,20 @@ private fun VehicleCard(
                         .clickable { onCompare() },
                     contentAlignment = Alignment.Center
                 ) {
-                    Text(text = "⚖️ Compare", color = SkyBlueDark, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                    Text(text = "⚖️ Compare", color = SkyBlueDark, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                }
+
+                // Book / Start Journey
+                Box(
+                    modifier = Modifier
+                        .weight(1.3f)
+                        .height(38.dp)
+                        .clip(RoundedCornerShape(10.dp))
+                        .background(PrimaryGradient)
+                        .clickable { onStartJourney() },
+                    contentAlignment = Alignment.Center
+                ) {
+                    Text(text = "Book / Start ➔", color = Color.White, fontSize = 11.sp, fontWeight = FontWeight.Bold)
                 }
             }
         }
