@@ -103,18 +103,42 @@ class MainActivity : ComponentActivity() {
 
                 fun navigateBack(): Boolean {
                     if (currentScreen == "home") {
-                        if (screenBackStack.size > 1 && screenBackStack.dropLast(1).lastOrNull() == "preferences") {
-                            isNavigatingBack = true
-                            screenBackStack = screenBackStack.dropLast(1)
-                            return true
-                        }
                         isNavigatingBack = true
-                        preferencesReturnScreen = "home"
-                        screenBackStack = listOf("preferences")
+                        if (screenBackStack.size > 1 && screenBackStack.dropLast(1).lastOrNull() == "preferences") {
+                            screenBackStack = screenBackStack.dropLast(1)
+                        } else {
+                            screenBackStack = listOf("onboarding", "signin", "signup", "preferences")
+                        }
                         return true
                     }
-                    if (currentScreen == "preferences" && preferencesReturnScreen == "home") {
-                        navigateTo("home")
+                    if (currentScreen == "preferences") {
+                        isNavigatingBack = true
+                        if (preferencesReturnScreen == "profile" && screenBackStack.contains("profile")) {
+                            val idx = screenBackStack.indexOf("profile")
+                            screenBackStack = screenBackStack.take(idx + 1)
+                        } else if (screenBackStack.size > 1 && screenBackStack.dropLast(1).lastOrNull() == "signup") {
+                            screenBackStack = screenBackStack.dropLast(1)
+                        } else {
+                            screenBackStack = listOf("onboarding", "signin", "signup")
+                        }
+                        return true
+                    }
+                    if (currentScreen == "signup") {
+                        isNavigatingBack = true
+                        if (screenBackStack.size > 1 && screenBackStack.dropLast(1).lastOrNull() == "signin") {
+                            screenBackStack = screenBackStack.dropLast(1)
+                        } else {
+                            screenBackStack = listOf("onboarding", "signin")
+                        }
+                        return true
+                    }
+                    if (currentScreen == "signin") {
+                        isNavigatingBack = true
+                        if (screenBackStack.size > 1 && screenBackStack.dropLast(1).lastOrNull() == "onboarding") {
+                            screenBackStack = screenBackStack.dropLast(1)
+                        } else {
+                            screenBackStack = listOf("onboarding")
+                        }
                         return true
                     }
                     if (screenBackStack.size > 1) {
@@ -142,7 +166,7 @@ class MainActivity : ComponentActivity() {
                 }
 
                 // Android System Back Navigation (Back button & Predictive edge-swipe back)
-                BackHandler(enabled = screenBackStack.size > 1 || currentScreen == "home") {
+                BackHandler(enabled = screenBackStack.size > 1 || currentScreen in listOf("home", "preferences", "signup", "signin")) {
                     navigateBack()
                 }
 
@@ -163,7 +187,7 @@ class MainActivity : ComponentActivity() {
                 var totalDragDistanceX by remember { mutableFloatStateOf(0f) }
 
                 // Universal Horizontal Swipe-Back Gesture Modifier for all screens
-                val swipeBackModifier = if (screenBackStack.size > 1 || currentScreen == "home") {
+                val swipeBackModifier = if (screenBackStack.size > 1 || currentScreen in listOf("home", "preferences", "signup", "signin")) {
                     Modifier.pointerInput(currentScreen, screenBackStack.size) {
                         val edgeZonePx = with(density) { 140.dp.toPx() }
                         val swipeThresholdPx = with(density) { 45.dp.toPx() }
@@ -251,7 +275,7 @@ class MainActivity : ComponentActivity() {
                                     navigateBack()
                                 },
                                 onSignInSuccess = {
-                                    navigateTo("home", clearTop = true)
+                                    screenBackStack = listOf("onboarding", "signin", "signup", "preferences", "home")
                                 },
                                 onCreateAccount = {
                                     navigateTo("signup")
@@ -271,11 +295,7 @@ class MainActivity : ComponentActivity() {
                             )
                             "preferences" -> TravelPreferencesScreen(
                                 onBack = {
-                                    if (preferencesReturnScreen == "home") {
-                                        navigateTo("home")
-                                    } else {
-                                        navigateBack()
-                                    }
+                                    navigateBack()
                                 },
                                 onSavePreferences = {
                                     if (preferencesReturnScreen == "home") {
