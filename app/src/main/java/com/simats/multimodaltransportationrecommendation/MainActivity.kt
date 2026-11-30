@@ -102,8 +102,19 @@ class MainActivity : ComponentActivity() {
                 }
 
                 fun navigateBack(): Boolean {
+                    if (currentScreen == "home") {
+                        if (screenBackStack.size > 1 && screenBackStack.dropLast(1).lastOrNull() == "preferences") {
+                            isNavigatingBack = true
+                            screenBackStack = screenBackStack.dropLast(1)
+                            return true
+                        }
+                        isNavigatingBack = true
+                        preferencesReturnScreen = "home"
+                        screenBackStack = listOf("preferences")
+                        return true
+                    }
                     if (currentScreen == "preferences" && preferencesReturnScreen == "home") {
-                        navigateTo("home", clearTop = true)
+                        navigateTo("home")
                         return true
                     }
                     if (screenBackStack.size > 1) {
@@ -118,7 +129,7 @@ class MainActivity : ComponentActivity() {
                     if (screenBackStack.lastOrNull() != tabScreen) {
                         isNavigatingBack = (tabScreen == "home")
                         if (tabScreen == "home") {
-                            screenBackStack = listOf("home")
+                            screenBackStack = if (screenBackStack.contains("preferences")) listOf("preferences", "home") else listOf("home")
                         } else {
                             if (screenBackStack.contains(tabScreen)) {
                                 val idx = screenBackStack.indexOf(tabScreen)
@@ -131,7 +142,7 @@ class MainActivity : ComponentActivity() {
                 }
 
                 // Android System Back Navigation (Back button & Predictive edge-swipe back)
-                BackHandler(enabled = screenBackStack.size > 1) {
+                BackHandler(enabled = screenBackStack.size > 1 || currentScreen == "home") {
                     navigateBack()
                 }
 
@@ -152,7 +163,7 @@ class MainActivity : ComponentActivity() {
                 var totalDragDistanceX by remember { mutableFloatStateOf(0f) }
 
                 // Universal Horizontal Swipe-Back Gesture Modifier for all screens
-                val swipeBackModifier = if (screenBackStack.size > 1) {
+                val swipeBackModifier = if (screenBackStack.size > 1 || currentScreen == "home") {
                     Modifier.pointerInput(currentScreen, screenBackStack.size) {
                         val edgeZonePx = with(density) { 140.dp.toPx() }
                         val swipeThresholdPx = with(density) { 45.dp.toPx() }
@@ -261,14 +272,14 @@ class MainActivity : ComponentActivity() {
                             "preferences" -> TravelPreferencesScreen(
                                 onBack = {
                                     if (preferencesReturnScreen == "home") {
-                                        navigateTo("home", clearTop = true)
+                                        navigateTo("home")
                                     } else {
                                         navigateBack()
                                     }
                                 },
                                 onSavePreferences = {
                                     if (preferencesReturnScreen == "home") {
-                                        navigateTo("home", clearTop = true)
+                                        navigateTo("home")
                                     } else {
                                         navigateBack()
                                     }
