@@ -72,6 +72,9 @@ import coil.compose.AsyncImage
 import coil.request.ImageRequest
 import com.simats.multimodaltransportationrecommendation.data.model.places.TouristPlace
 import com.simats.multimodaltransportationrecommendation.ui.notifications.NotificationsHistoryDialog
+import androidx.compose.foundation.Image
+import androidx.compose.ui.res.painterResource
+import com.simats.multimodaltransportationrecommendation.R
 import com.simats.multimodaltransportationrecommendation.ui.theme.*
 
 @Composable
@@ -154,12 +157,25 @@ fun HomeScreen(
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Text(
-                        text = "Tamil Nadu Explorer",
-                        color = TextNavyDark,
-                        fontSize = 22.sp,
-                        fontWeight = FontWeight.Bold
-                    )
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        Image(
+                            painter = painterResource(id = R.drawable.app_logo),
+                            contentDescription = "MoveSmart AI Logo",
+                            modifier = Modifier
+                                .size(34.dp)
+                                .clip(RoundedCornerShape(8.dp)),
+                            contentScale = ContentScale.Fit
+                        )
+                        Text(
+                            text = "Tamil Nadu Explorer",
+                            color = TextNavyDark,
+                            fontSize = 20.sp,
+                            fontWeight = FontWeight.Bold
+                        )
+                    }
 
                     // Weather Pill & Notification Bell
                     Row(

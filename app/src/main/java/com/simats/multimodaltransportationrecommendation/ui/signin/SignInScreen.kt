@@ -41,6 +41,10 @@ import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.compose.foundation.Image
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.painterResource
+import com.simats.multimodaltransportationrecommendation.R
 import com.simats.multimodaltransportationrecommendation.ui.theme.*
 
 @Composable
@@ -95,21 +99,15 @@ fun SignInScreen(
 
                 Spacer(modifier = Modifier.height(20.dp))
 
-                // Logo Box
-                Box(
+                // Official MoveSmart AI App Logo
+                Image(
+                    painter = painterResource(id = R.drawable.app_logo),
+                    contentDescription = "MoveSmart AI Logo",
                     modifier = Modifier
-                        .size(54.dp)
-                        .clip(RoundedCornerShape(14.dp))
-                        .background(PrimaryGradient),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Icon(
-                        imageVector = Icons.Default.Explore,
-                        contentDescription = null,
-                        tint = Color.White,
-                        modifier = Modifier.size(30.dp)
-                    )
-                }
+                        .size(62.dp)
+                        .clip(RoundedCornerShape(14.dp)),
+                    contentScale = ContentScale.Fit
+                )
 
                 Spacer(modifier = Modifier.height(14.dp))
 

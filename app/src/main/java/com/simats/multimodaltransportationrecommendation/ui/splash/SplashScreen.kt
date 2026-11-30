@@ -24,6 +24,10 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.foundation.Image
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.painterResource
+import com.simats.multimodaltransportationrecommendation.R
 import com.simats.multimodaltransportationrecommendation.ui.theme.*
 
 @Composable
@@ -79,20 +83,16 @@ fun SplashScreen(
 
                 Spacer(modifier = Modifier.height(20.dp))
 
-                // Logo Box with Sky Blue & Teal
-                Box(
+                // Official MoveSmart AI App Logo
+                Image(
+                    painter = painterResource(id = R.drawable.app_logo),
+                    contentDescription = "MoveSmart AI Logo",
                     modifier = Modifier
                         .scale(pulseScale)
-                        .size(72.dp)
-                        .clip(RoundedCornerShape(20.dp))
-                        .background(PrimaryGradient),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Text(
-                        text = "🌴",
-                        fontSize = 34.sp
-                    )
-                }
+                        .size(84.dp)
+                        .clip(RoundedCornerShape(18.dp)),
+                    contentScale = ContentScale.Fit
+                )
 
                 Spacer(modifier = Modifier.height(16.dp))
 
