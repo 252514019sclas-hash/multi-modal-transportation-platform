@@ -25,6 +25,9 @@ import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -256,6 +259,8 @@ fun AiTravelAdvisorScreen(
                                     onValueChange = { viewModel.setDestination(it) },
                                     modifier = Modifier.fillMaxWidth(),
                                     singleLine = true,
+                                    keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
+                                    keyboardActions = KeyboardActions(onSearch = { viewModel.generateItinerary() }),
                                     textStyle = LocalTextStyle.current.copy(fontSize = 12.sp, fontWeight = FontWeight.Bold, color = TextNavyDark),
                                     colors = OutlinedTextFieldDefaults.colors(
                                         focusedBorderColor = SkyBluePrimary,
@@ -631,8 +636,18 @@ fun DayPlanCard(
                 .padding(14.dp)
         ) {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                val dayLocation = day.hubCity.takeIf { it.isNotBlank() }
+                    ?: day.schedule.firstOrNull()?.placeName
+                    ?: day.schedule.firstOrNull()?.city
+                    ?: ""
+                val headerTitle = if (dayLocation.isNotBlank()) {
+                    "💡 How to Enjoy Day ${day.dayNumber} in $dayLocation"
+                } else {
+                    "💡 How to Enjoy Day ${day.dayNumber}"
+                }
+
                 Text(
-                    text = "💡 How to Enjoy Day ${day.dayNumber}",
+                    text = headerTitle,
                     color = TealDark,
                     fontSize = 13.sp,
                     fontWeight = FontWeight.Bold
@@ -711,6 +726,8 @@ fun RecommendedNightStayCard(stay: RecommendedStay) {
                         model = ImageRequest.Builder(LocalContext.current)
                             .data(stay.imageUrl)
                             .crossfade(true)
+                            .diskCachePolicy(coil.request.CachePolicy.ENABLED)
+                            .memoryCachePolicy(coil.request.CachePolicy.ENABLED)
                             .build(),
                         contentDescription = stay.stayName,
                         contentScale = ContentScale.Crop,
@@ -836,6 +853,8 @@ fun ScheduleSlotCard(
                         model = ImageRequest.Builder(LocalContext.current)
                             .data(slot.imageUrl)
                             .crossfade(true)
+                            .diskCachePolicy(coil.request.CachePolicy.ENABLED)
+                            .memoryCachePolicy(coil.request.CachePolicy.ENABLED)
                             .build(),
                         contentDescription = slot.placeName,
                         contentScale = ContentScale.Crop,
